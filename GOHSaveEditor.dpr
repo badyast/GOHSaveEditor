@@ -31,7 +31,7 @@ begin
   // Startup-Logging
   jachLog.LogLevel[jachLog.DefaultTopic] := TLogLevel.llAll;
   jachLog.LogInfo('=== GOH Save Editor gestartet ===');
-  jachLog.LogInfo('Version: 1.0.0');
+  jachLog.LogInfo('Version: 0.13.0 Beta');
   //jachLog.LogInfo('Build-Datum: %s', [{$I %DATE%}]);
   jachLog.LogInfo('Plattform: %s',
     [{$IFDEF WIN64}'Win64'{$ELSE}'Win32'{$ENDIF}]);

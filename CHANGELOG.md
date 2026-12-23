@@ -6,7 +6,61 @@ Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.0.0/).
 
 ---
 
-## [0.9.0-beta] - 2025-01-XX
+## [0.13.0-beta] - 2026-12-23
+
+### ✨ Features
+- **Vorlagen überschreiben**: Gibt es den Namen schon, wird die Vorlage nach Rückfrage ersetzt statt doppelt angelegt
+- **Speichern-Dialog mit Vorlagenliste**: Vorhandene Vorlagen auswählen, ersetzen oder löschen
+- **Gleichnamige Vorlagen** aus älteren Versionen werden mit Datum angezeigt
+- **Umbenennen** auf einen bereits vergebenen Namen wird abgelehnt
+
+### 🐛 Bugfixes
+- Getauschte Units gehen beim Laden einer Vorlage nicht mehr verloren
+- Schließen-Warnung erscheint jetzt auch nach dem Laden einer Vorlage
+- Beim Tauschen wird der ausgewählte leere Platz verwendet, nicht immer der erste
+- Sortieren nach Veteranenstufe bricht bei identischen Squads nicht mehr ab
+
+---
+
+## [0.12.0-beta] - 2026-11-15
+
+### ✨ Features
+- Vorlagen für alle Gruppen (1–5) auf einmal
+- Hinweis auf fehlende Squads beim Laden einer Vorlage
+- Mod-Liste im Spielstand bearbeiten
+
+---
+
+## [0.11.0-beta] - 2026-07-02
+
+### ✨ Features
+- Schließen-Warnung bei ungespeicherten Änderungen (abschaltbar)
+
+### 🐛 Bugfixes
+- Änderungen durch Squad-Sortierung werden als ungespeichert erkannt
+
+---
+
+## [0.10.0-beta] - 2026-01-31
+
+### ✨ Features
+- Squad-Vorlagen speichern, laden und umbenennen
+- Skalierbares Layout mit Splitter und größerer Schrift
+
+---
+
+## [0.9.1-beta] - 2026-01-16
+
+### 🐛 Bugfixes
+- Absturz beim Unit-Swap behoben
+
+### 🛠️ Technisches
+- Log-Datei liegt jetzt im EXE-Verzeichnis
+- App-Icon hinzugefügt
+
+---
+
+## [0.9.0-beta] - 2025-10-06
 
 ### 🎉 Erstes öffentliches Release
 

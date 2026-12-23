@@ -103,7 +103,7 @@ Es wurde unabhängig entwickelt und steht in **keiner Verbindung** zu [Digitalmi
 
 Siehe [CHANGELOG.md](CHANGELOG.md) für eine detaillierte Liste aller Änderungen.
 
-**Aktuelle Version**: 0.9.0 Beta (Erstes öffentliches Release)
+**Aktuelle Version**: 0.13.0 Beta
 
 ---
 

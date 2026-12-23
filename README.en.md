@@ -103,7 +103,7 @@ It was developed independently and has **no connection** to [Digitalmindsoft / B
 
 See [CHANGELOG.md](CHANGELOG.md) for a detailed list of all changes.
 
-**Current version**: 0.9.0 Beta (First public release)
+**Current version**: 0.13.0 Beta
 
 ---
 
