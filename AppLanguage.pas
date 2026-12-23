@@ -154,6 +154,9 @@ type
     PresetLoadButton: string;
     PresetDeleteButton: string;
     PresetDeleteConfirm: string;
+    PresetExistingLabel: string;
+    PresetOverwriteConfirm: string;
+    PresetNameExists: string;
     PresetRenameButton: string;
     PresetRenamePrompt: string;
     PresetLoadError: string;
@@ -355,6 +358,9 @@ begin
   Result.PresetLoadButton := 'Laden';
   Result.PresetDeleteButton := 'Löschen';
   Result.PresetDeleteConfirm := 'Vorlage "%s" wirklich löschen?';
+  Result.PresetExistingLabel := 'Vorhandene Vorlagen:';
+  Result.PresetOverwriteConfirm := 'Die Vorlage "%s" existiert bereits. Soll sie überschrieben werden?';
+  Result.PresetNameExists := 'Es gibt bereits eine Vorlage mit dem Namen "%s".';
   Result.PresetRenameButton := 'Umbenennen';
   Result.PresetRenamePrompt := 'Neuer Name für die Vorlage:';
   Result.PresetLoadError := 'Fehler beim Laden';
@@ -517,6 +523,9 @@ begin
   Result.PresetLoadButton := 'Load';
   Result.PresetDeleteButton := 'Delete';
   Result.PresetDeleteConfirm := 'Really delete preset "%s"?';
+  Result.PresetExistingLabel := 'Existing presets:';
+  Result.PresetOverwriteConfirm := 'The preset "%s" already exists. Do you want to overwrite it?';
+  Result.PresetNameExists := 'A preset named "%s" already exists.';
   Result.PresetRenameButton := 'Rename';
   Result.PresetRenamePrompt := 'New name for the preset:';
   Result.PresetLoadError := 'Error loading';

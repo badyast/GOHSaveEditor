@@ -27,6 +27,7 @@ type
     Kind: TNodeKind;
     SquadIndex: Integer;
     UnitId: string; // nur bei nkUnit gefüllt
+    UnitIndex: Integer; // Slot im Squad, nur bei nkUnit gültig
   end;
 
   TSquadData = record
@@ -1032,6 +1033,7 @@ procedure TFrmMain.CopyTreeStructure(ASourceTree, ATargetTree: TTreeView);
     NewInfo.Kind := SourceInfo.Kind;
     NewInfo.SquadIndex := SourceInfo.SquadIndex;
     NewInfo.UnitId := SourceInfo.UnitId;
+    NewInfo.UnitIndex := SourceInfo.UnitIndex;
 
     // Knoten in Zieltree erstellen
     if Assigned(ATargetParent) then
@@ -1311,6 +1313,7 @@ SquadCaption := SquadCaption + SquadVeterancyText;
       Info.Kind := nkUnit;
       Info.SquadIndex := I;
       Info.UnitId := FSquads[I].UnitIds[J];
+      Info.UnitIndex := J;
       UnitNode := TreeBase.Items.AddChildObject(SquadNode, UnitCaption, Info);
     end;
   end;
@@ -1706,7 +1709,6 @@ var
   BaseSquadIndex, TargetSquadIndex: Integer;
   UnitIdA, UnitIdB: string;
   UnitIndexA, UnitIndexB: Integer;
-  I: Integer;
   StartTime: TDateTime;
   ElapsedMs: Integer;
 begin
@@ -1778,34 +1780,18 @@ begin
   jachLog.LogDebug('Validierungen erfolgreich, führe Swap durch');
 
   try
-    // Unit-Indizes in Arrays finden
-    UnitIndexA := -1;
-    UnitIndexB := -1;
+    // Slot direkt aus dem Knoten nehmen: Leere Slots haben alle dieselbe Id
+    // und sind darüber nicht unterscheidbar
+    UnitIndexA := A.UnitIndex;
+    UnitIndexB := B.UnitIndex;
 
-    jachLog.LogDebug('Suche Index für Quelle-Unit %s in Squad %d',
-      [A.UnitId, A.SquadIndex]);
-    for I := 0 to Length(FSquads[A.SquadIndex].UnitIds) - 1 do
-      if SameText(FSquads[A.SquadIndex].UnitIds[I], A.UnitId) then
-      begin
-        UnitIndexA := I;
-        Break;
-      end;
-
-    jachLog.LogDebug('Suche Index für Ziel-Unit %s in Squad %d',
-      [B.UnitId, B.SquadIndex]);
-    for I := 0 to Length(FSquads[B.SquadIndex].UnitIds) - 1 do
-      if SameText(FSquads[B.SquadIndex].UnitIds[I], B.UnitId) then
-      begin
-        UnitIndexB := I;
-        Break;
-      end;
-
-    if (UnitIndexA = -1) or (UnitIndexB = -1) then
+    if not SameText(FSquads[A.SquadIndex].UnitIds[UnitIndexA], A.UnitId) or
+      not SameText(FSquads[B.SquadIndex].UnitIds[UnitIndexB], B.UnitId) then
     begin
       jachLog.LogError
-        ('Unit-Indizes nicht gefunden: UnitA-Index=%d, UnitB-Index=%d',
+        ('Unit-Indizes passen nicht zu den Squad-Daten: UnitA-Index=%d, UnitB-Index=%d',
         [UnitIndexA, UnitIndexB]);
-      raise Exception.Create('Unit-Indizes nicht gefunden');
+      raise Exception.Create('Unit-Indizes passen nicht zu den Squad-Daten');
     end;
 
     jachLog.LogDebug('Unit-Indizes gefunden: UnitA-Index=%d, UnitB-Index=%d',
@@ -2871,8 +2857,8 @@ begin
       end;
 
       try
-        FileName := GetPresetManager.SavePreset(Preset);
-        ShowStatus(Format(Lang.PresetSavedSuccess, [TPath.GetFileName(FileName)]));
+        FileName := GetPresetManager.SavePreset(Preset, Dlg.GetOverwriteFile);
+        ShowStatus(Format(Lang.PresetSavedSuccess, [Preset.Name]));
         jachLog.LogInfo('Preset gespeichert: %s (%d Squads in %d Gruppen)',
           [FileName, Preset.TotalSquadCount, Length(Preset.Groups)]);
       except
@@ -2912,8 +2898,14 @@ begin
         Preset := Dlg.GetSelectedPreset;
 
         try
+          // Getauschte Units übernehmen, sonst gehen sie beim Neuladen verloren
+          if FSquadsDirty then
+            RebuildFCampaignFromSquads;
+          FSquadsDirty := True;
+
           Missing := ApplyPreset(Preset);
-          LoadSquadsFromSave; // Daten neu laden
+          LoadSquadsFromSave; // Daten neu laden, setzt FSquadsDirty zurück
+          FSquadsDirty := True;
           UpdateTreeViewsFromSquads;
 
           ShowStatus(Format(Lang.PresetLoadedSuccess, [Preset.Name]));

@@ -4,7 +4,7 @@ object FrmPresetSave: TFrmPresetSave
   BorderStyle = bsDialog
   Caption = 'Vorlage speichern'
   ClientHeight = 275
-  ClientWidth = 400
+  ClientWidth = 616
   Color = clBtnFace
   Font.Charset = DEFAULT_CHARSET
   Font.Color = clWindowText
@@ -15,21 +15,21 @@ object FrmPresetSave: TFrmPresetSave
   OnCreate = FormCreate
   TextHeight = 15
   object LblName: TLabel
-    Left = 16
+    Left = 232
     Top = 16
     Width = 80
     Height = 15
     Caption = 'Vorlagenname:'
   end
   object LblGroup: TLabel
-    Left = 16
+    Left = 232
     Top = 70
     Width = 45
     Height = 15
     Caption = 'Gruppe:'
   end
   object LblInfo: TLabel
-    Left = 16
+    Left = 232
     Top = 124
     Width = 368
     Height = 105
@@ -43,7 +43,7 @@ object FrmPresetSave: TFrmPresetSave
     WordWrap = True
   end
   object EdtName: TEdit
-    Left = 16
+    Left = 232
     Top = 37
     Width = 368
     Height = 23
@@ -51,7 +51,7 @@ object FrmPresetSave: TFrmPresetSave
     OnChange = EdtNameChange
   end
   object CmbGroup: TComboBox
-    Left = 16
+    Left = 232
     Top = 91
     Width = 260
     Height = 23
@@ -60,7 +60,7 @@ object FrmPresetSave: TFrmPresetSave
     OnChange = CmbGroupChange
   end
   object BtnOK: TButton
-    Left = 228
+    Left = 444
     Top = 240
     Width = 75
     Height = 25
@@ -70,7 +70,7 @@ object FrmPresetSave: TFrmPresetSave
     OnClick = BtnOKClick
   end
   object BtnCancel: TButton
-    Left = 309
+    Left = 525
     Top = 240
     Width = 75
     Height = 25
@@ -78,5 +78,31 @@ object FrmPresetSave: TFrmPresetSave
     Caption = 'Abbrechen'
     TabOrder = 3
     OnClick = BtnCancelClick
+  end
+  object LblExisting: TLabel
+    Left = 16
+    Top = 16
+    Width = 120
+    Height = 15
+    Caption = 'Vorhandene Vorlagen:'
+  end
+  object ListBoxPresets: TListBox
+    Left = 16
+    Top = 37
+    Width = 200
+    Height = 192
+    ItemHeight = 15
+    TabOrder = 4
+    OnClick = ListBoxPresetsClick
+  end
+  object BtnDelete: TButton
+    Left = 16
+    Top = 240
+    Width = 90
+    Height = 25
+    Caption = 'L'#246'schen'
+    Enabled = False
+    TabOrder = 5
+    OnClick = BtnDeleteClick
   end
 end

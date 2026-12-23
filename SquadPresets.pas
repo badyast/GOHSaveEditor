@@ -4,7 +4,7 @@ interface
 
 uses
   System.SysUtils, System.Classes, System.IOUtils, System.JSON,
-  System.Generics.Collections, System.DateUtils;
+  System.Generics.Collections, System.Generics.Defaults, System.DateUtils;
 
 const
   // Gruppen, die in einer Vorlage gespeichert werden (stage_special bleibt aussen vor)
@@ -23,6 +23,15 @@ type
     function TotalSquadCount: Integer;
   end;
 
+  // Eine Vorlagendatei, wie sie in den Dialogen aufgelistet wird
+  TPresetEntry = record
+    FileName: string;
+    DisplayName: string;  // bei mehrfach vorhandenem Namen mit Datum
+    Valid: Boolean;       // False = Datei nicht lesbar, Preset ist dann leer
+    Preset: TSquadPreset;
+    function HasName(const AName: string): Boolean;
+  end;
+
   TSquadPresetManager = class
   private
     FPresetsFolder: string;
@@ -33,9 +42,12 @@ type
   public
     constructor Create;
 
-    function SavePreset(const Preset: TSquadPreset): string;
+    // OverwriteFile = '' legt eine neue Datei an, sonst wird diese Datei ersetzt
+    function SavePreset(const Preset: TSquadPreset; const OverwriteFile: string = ''): string;
     function LoadPreset(const FileName: string): TSquadPreset;
     function GetPresetList: TArray<string>;
+    // Alle Vorlagen, nach Name sortiert (gleiche Namen: neueste zuerst)
+    function GetPresetEntries: TArray<TPresetEntry>;
     procedure DeletePreset(const FileName: string);
     procedure RenamePreset(const FileName: string; const NewName: string);
 
@@ -65,6 +77,13 @@ begin
   Result := 0;
   for I := 0 to Length(Groups) - 1 do
     Inc(Result, Length(Groups[I].SquadNames));
+end;
+
+{ TPresetEntry }
+
+function TPresetEntry.HasName(const AName: string): Boolean;
+begin
+  Result := Valid and AnsiSameText(Trim(Preset.Name), Trim(AName));
 end;
 
 { TSquadPresetManager }
@@ -158,7 +177,7 @@ begin
   end;
 end;
 
-function TSquadPresetManager.SavePreset(const Preset: TSquadPreset): string;
+function TSquadPresetManager.SavePreset(const Preset: TSquadPreset; const OverwriteFile: string): string;
 var
   JSON: TJSONObject;
   FileName: string;
@@ -167,20 +186,26 @@ var
 begin
   EnsurePresetsFolderExists;
 
-  SafeName := Preset.Name;
-  for I := 1 to Length(SafeName) do
+  if OverwriteFile <> '' then
+    FileName := OverwriteFile
+  else
   begin
-    if not CharInSet(SafeName[I], ['a'..'z', 'A'..'Z', '0'..'9', ' ', '-', '_']) then
-      SafeName[I] := '_';
-  end;
+    SafeName := Preset.Name;
+    for I := 1 to Length(SafeName) do
+    begin
+      if not CharInSet(SafeName[I], ['a'..'z', 'A'..'Z', '0'..'9', ' ', '-', '_']) then
+        SafeName[I] := '_';
+    end;
 
-  FileName := TPath.Combine(GetPresetsFolder, SafeName + '.json');
+    FileName := TPath.Combine(GetPresetsFolder, SafeName + '.json');
 
-  I := 1;
-  while TFile.Exists(FileName) do
-  begin
-    Inc(I);
-    FileName := TPath.Combine(GetPresetsFolder, SafeName + '_' + IntToStr(I) + '.json');
+    // Verschiedene Namen koennen denselben Dateinamen ergeben
+    I := 1;
+    while TFile.Exists(FileName) do
+    begin
+      Inc(I);
+      FileName := TPath.Combine(GetPresetsFolder, SafeName + '_' + IntToStr(I) + '.json');
+    end;
   end;
 
   JSON := PresetToJSON(Preset);
@@ -213,6 +238,45 @@ function TSquadPresetManager.GetPresetList: TArray<string>;
 begin
   EnsurePresetsFolderExists;
   Result := TDirectory.GetFiles(GetPresetsFolder, '*.json');
+end;
+
+function TSquadPresetManager.GetPresetEntries: TArray<TPresetEntry>;
+var
+  Files: TArray<string>;
+  I, J: Integer;
+begin
+  Files := GetPresetList;
+  SetLength(Result, Length(Files));
+  for I := 0 to High(Files) do
+  begin
+    Result[I] := Default(TPresetEntry);
+    Result[I].FileName := Files[I];
+    try
+      Result[I].Preset := LoadPreset(Files[I]);
+      Result[I].DisplayName := Result[I].Preset.Name;
+      Result[I].Valid := True;
+    except
+      Result[I].DisplayName := TPath.GetFileNameWithoutExtension(Files[I]) + ' (!)';
+    end;
+  end;
+
+  TArray.Sort<TPresetEntry>(Result, TComparer<TPresetEntry>.Construct(
+    function(const A, B: TPresetEntry): Integer
+    begin
+      Result := AnsiCompareText(A.DisplayName, B.DisplayName);
+      if Result = 0 then
+        Result := CompareDateTime(B.Preset.Created, A.Preset.Created);
+    end));
+
+  // Gleichnamige Vorlagen unterscheidbar machen
+  for I := 0 to High(Result) do
+    for J := 0 to High(Result) do
+      if (I <> J) and Result[I].Valid and Result[J].HasName(Result[I].Preset.Name) then
+      begin
+        Result[I].DisplayName := Result[I].Preset.Name + ' (' +
+          FormatDateTime('dd.mm.yyyy hh:nn', Result[I].Preset.Created) + ')';
+        Break;
+      end;
 end;
 
 procedure TSquadPresetManager.DeletePreset(const FileName: string);

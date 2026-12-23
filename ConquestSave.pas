@@ -903,7 +903,8 @@ begin
         Units := ExtractUnitIdsFromSquadLine(SquadLines[I]);
         VetSum := 0;
         VetCount := 0;
-        MaxVetCache.Add(SquadLines[I], 0);
+        // Identische Squad-Zeilen sind möglich (gleichnamige leere Squads)
+        MaxVetCache.AddOrSetValue(SquadLines[I], 0);
 
         for J := 0 to Length(Units) - 1 do
         begin
@@ -922,9 +923,9 @@ begin
         end;
 
         if VetCount > 0 then
-          AvgVetCache.Add(SquadLines[I], VetSum div VetCount)
+          AvgVetCache.AddOrSetValue(SquadLines[I], VetSum div VetCount)
         else
-          AvgVetCache.Add(SquadLines[I], 0);
+          AvgVetCache.AddOrSetValue(SquadLines[I], 0);
       end;
       jachLog.LogInfo('Veterancy pre-calculation completed');
     except

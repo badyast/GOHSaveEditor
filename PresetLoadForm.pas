@@ -5,7 +5,7 @@ interface
 uses
   Winapi.Windows, Winapi.Messages, System.SysUtils, System.Variants, System.Classes,
   Vcl.Graphics, Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.StdCtrls, Vcl.ExtCtrls,
-  Vcl.Menus, System.IOUtils, System.DateUtils,
+  Vcl.Menus, System.DateUtils, System.UITypes,
   AppSettings, AppLanguage, SquadPresets;
 
 type
@@ -31,7 +31,7 @@ type
     procedure BtnCancelClick(Sender: TObject);
     procedure MenuItemRenameClick(Sender: TObject);
   private
-    FPresetFiles: TArray<string>;
+    FEntries: TArray<TPresetEntry>;
     FSelectedPreset: TSquadPreset;
     FHasValidSelection: Boolean;
     procedure ApplyLanguage;
@@ -93,23 +93,13 @@ end;
 procedure TFrmPresetLoad.LoadPresetList;
 var
   I: Integer;
-  Preset: TSquadPreset;
-  DisplayName: string;
 begin
   ListBoxPresets.Items.Clear;
-  FPresetFiles := GetPresetManager.GetPresetList;
+  FEntries := GetPresetManager.GetPresetEntries;
+  for I := 0 to High(FEntries) do
+    ListBoxPresets.Items.Add(FEntries[I].DisplayName);
 
-  for I := 0 to Length(FPresetFiles) - 1 do
-  begin
-    try
-      Preset := GetPresetManager.LoadPreset(FPresetFiles[I]);
-      DisplayName := Preset.Name;
-    except
-      DisplayName := TPath.GetFileNameWithoutExtension(FPresetFiles[I]) + ' (!)';
-    end;
-    ListBoxPresets.Items.Add(DisplayName);
-  end;
-
+  FHasValidSelection := False;
   BtnLoad.Enabled := False;
   BtnDelete.Enabled := False;
   MemoPreview.Clear;
@@ -139,7 +129,7 @@ begin
   Lang := GetLanguageStrings(Settings.Language);
   Index := ListBoxPresets.ItemIndex;
 
-  if (Index < 0) or (Index >= Length(FPresetFiles)) then
+  if (Index < 0) or (Index >= Length(FEntries)) then
   begin
     BtnLoad.Enabled := False;
     BtnDelete.Enabled := False;
@@ -154,7 +144,7 @@ begin
   BtnDelete.Enabled := True;
 
   try
-    FSelectedPreset := GetPresetManager.LoadPreset(FPresetFiles[Index]);
+    FSelectedPreset := GetPresetManager.LoadPreset(FEntries[Index].FileName);
 
     LblPresetName.Caption := FSelectedPreset.Name;
     LblCreated.Caption := Lang.PresetCreatedLabel + ' ' +
@@ -217,13 +207,13 @@ begin
   Lang := GetLanguageStrings(Settings.Language);
   Index := ListBoxPresets.ItemIndex;
 
-  if (Index < 0) or (Index >= Length(FPresetFiles)) then
+  if (Index < 0) or (Index >= Length(FEntries)) then
     Exit;
 
   if MessageDlg(Format(Lang.PresetDeleteConfirm, [ListBoxPresets.Items[Index]]),
     mtConfirmation, [mbYes, mbNo], 0) = mrYes then
   begin
-    GetPresetManager.DeletePreset(FPresetFiles[Index]);
+    GetPresetManager.DeletePreset(FEntries[Index].FileName);
     LoadPresetList;
   end;
 end;
@@ -235,22 +225,30 @@ end;
 
 procedure TFrmPresetLoad.MenuItemRenameClick(Sender: TObject);
 var
-  Index: Integer;
+  Index, I: Integer;
   Lang: TLanguageStrings;
   NewName: string;
 begin
   Lang := GetLanguageStrings(Settings.Language);
   Index := ListBoxPresets.ItemIndex;
 
-  if (Index < 0) or (Index >= Length(FPresetFiles)) then
+  if (Index < 0) or (Index >= Length(FEntries)) or not FEntries[Index].Valid then
     Exit;
 
-  NewName := ListBoxPresets.Items[Index];
+  NewName := FEntries[Index].Preset.Name;
   if InputQuery(Lang.PresetRenameButton, Lang.PresetRenamePrompt, NewName) then
   begin
-    if (NewName <> '') and (NewName <> ListBoxPresets.Items[Index]) then
+    NewName := Trim(NewName);
+    if (NewName <> '') and (NewName <> FEntries[Index].Preset.Name) then
     begin
-      GetPresetManager.RenamePreset(FPresetFiles[Index], NewName);
+      // Keine zwei Vorlagen mit demselben Namen zulassen
+      for I := 0 to High(FEntries) do
+        if (I <> Index) and FEntries[I].HasName(NewName) then
+        begin
+          MessageDlg(Format(Lang.PresetNameExists, [NewName]), mtWarning, [mbOK], 0);
+          Exit;
+        end;
+      GetPresetManager.RenamePreset(FEntries[Index].FileName, NewName);
       LoadPresetList;
     end;
   end;
