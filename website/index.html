@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Primary Meta Tags -->
+    <title>GOH Savegame Editor - Gates of Hell: Ostfront Save Editor</title>
+    <meta name="title" content="GOH Savegame Editor - Gates of Hell: Ostfront Save Editor">
+    <meta name="description" content="Kostenloser Savegame Editor für Gates of Hell: Ostfront. Bearbeite Squads, verschiebe Einheiten, erstelle Backups. Download für Windows.">
+    <meta name="keywords" content="Gates of Hell, Ostfront, Savegame Editor, Save Editor, GOH, Squad Editor, Modding, Windows, Free, Download">
+    <meta name="author" content="badyast">
+    <meta name="robots" content="index, follow">
+
+    <!-- Canonical URL -->
+    <link rel="canonical" href="https://www.danbatec.de/goh/">
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://www.danbatec.de/goh/">
+    <meta property="og:title" content="GOH Savegame Editor - Gates of Hell: Ostfront Save Editor">
+    <meta property="og:description" content="Kostenloser Savegame Editor für Gates of Hell: Ostfront. Bearbeite Squads, verschiebe Einheiten, erstelle Backups.">
+    <meta property="og:image" content="https://www.danbatec.de/goh/GOHSGE_150.png">
+    <meta property="og:locale" content="de_DE">
+    <meta property="og:locale:alternate" content="en_US">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:url" content="https://www.danbatec.de/goh/">
+    <meta name="twitter:title" content="GOH Savegame Editor - Gates of Hell: Ostfront Save Editor">
+    <meta name="twitter:description" content="Kostenloser Savegame Editor für Gates of Hell: Ostfront. Bearbeite Squads, verschiebe Einheiten, erstelle Backups.">
+    <meta name="twitter:image" content="https://www.danbatec.de/goh/GOHSGE_150.png">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" sizes="44x44" href="GOHSGE_44.png">
+    <link rel="icon" type="image/png" sizes="150x150" href="GOHSGE_150.png">
+    <link rel="apple-touch-icon" href="GOHSGE_150.png">
+
+    <!-- JSON-LD Structured Data -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "GOH Savegame Editor",
+        "description": "Inoffizieller Savegame Editor für Gates of Hell: Ostfront",
+        "url": "https://www.danbatec.de/goh/",
+        "downloadUrl": "https://github.com/badyast/GOHSaveEditor/releases/download/v0.13.0-beta/GOHSaveEditor.exe",
+        "softwareVersion": "0.13.0-beta",
+        "operatingSystem": "Windows",
+        "applicationCategory": "GameApplication",
+        "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "EUR"
+        },
+        "author": {
+            "@type": "Person",
+            "name": "badyast",
+            "url": "https://github.com/badyast"
+        },
+        "license": "https://opensource.org/licenses/MIT"
+    }
+    </script>
+
+    <style>
+        :root {
+            --bg-color: #1a1a2e;
+            --card-bg: #16213e;
+            --text-color: #eaeaea;
+            --accent: #e94560;
+            --accent-hover: #ff6b6b;
+            --border: #0f3460;
+            --code-bg: #0f3460;
+        }
+
+        [data-theme="light"] {
+            --bg-color: #f5f5f5;
+            --card-bg: #ffffff;
+            --text-color: #333333;
+            --accent: #c73e54;
+            --accent-hover: #e94560;
+            --border: #ddd;
+            --code-bg: #e8e8e8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .logo {
+            width: 150px;
+            height: auto;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: var(--accent);
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .badges {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .badge-blue { background: #0066cc; color: white; }
+        .badge-green { background: #28a745; color: white; }
+        .badge-gray { background: #6c757d; color: white; }
+
+        .controls {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            gap: 10px;
+            z-index: 100;
+        }
+
+        .control-btn {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            color: var(--text-color);
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+
+        .control-btn:hover {
+            background: var(--accent);
+            color: white;
+        }
+
+        .warning {
+            background: #ff980020;
+            border-left: 4px solid #ff9800;
+            padding: 15px 20px;
+            margin: 30px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        section {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 30px;
+            margin: 20px 0;
+            border: 1px solid var(--border);
+        }
+
+        h2 {
+            color: var(--accent);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        h3 {
+            margin: 20px 0 10px;
+            color: var(--accent);
+        }
+
+        ul {
+            margin-left: 20px;
+        }
+
+        li {
+            margin: 8px 0;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .feature-card {
+            background: var(--bg-color);
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        .feature-card h3 {
+            margin-top: 0;
+        }
+
+        .steps {
+            counter-reset: step;
+        }
+
+        .step {
+            display: flex;
+            align-items: flex-start;
+            margin: 15px 0;
+            gap: 15px;
+        }
+
+        .step-number {
+            background: var(--accent);
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .cta-button {
+            display: inline-block;
+            background: var(--accent);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 1.1rem;
+            transition: background 0.3s;
+            margin: 10px 5px;
+        }
+
+        .cta-button:hover {
+            background: var(--accent-hover);
+        }
+
+        .cta-button.secondary {
+            background: transparent;
+            border: 2px solid var(--accent);
+            color: var(--accent);
+        }
+
+        .cta-button.secondary:hover {
+            background: var(--accent);
+            color: white;
+        }
+
+        .download-section {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .support-section {
+            text-align: center;
+        }
+
+        .coffee-btn {
+            display: inline-block;
+            background: #ff813f;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: transform 0.3s;
+        }
+
+        .coffee-btn:hover {
+            transform: scale(1.05);
+        }
+
+        footer {
+            text-align: center;
+            padding: 40px 20px;
+            margin-top: 40px;
+            border-top: 1px solid var(--border);
+            opacity: 0.8;
+            font-size: 0.9rem;
+        }
+
+        footer a {
+            color: var(--accent);
+        }
+
+        code {
+            background: var(--code-bg);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+        }
+
+        .lang-de, .lang-en { display: none; }
+        [data-lang="de"] .lang-de { display: block; }
+        [data-lang="en"] .lang-en { display: block; }
+        [data-lang="de"] .lang-de-inline { display: inline; }
+        [data-lang="en"] .lang-en-inline { display: inline; }
+        [data-lang="de"] .lang-en-inline { display: none; }
+        [data-lang="en"] .lang-de-inline { display: none; }
+
+        @media (max-width: 600px) {
+            h1 { font-size: 1.8rem; }
+            .controls { position: static; justify-content: center; margin-bottom: 20px; }
+            section { padding: 20px; }
+        }
+    </style>
+</head>
+<body data-theme="dark" data-lang="de">
+    <div class="controls">
+        <button class="control-btn" onclick="toggleTheme()">
+            <span class="lang-de-inline">Theme</span>
+            <span class="lang-en-inline">Theme</span>
+        </button>
+        <button class="control-btn" onclick="toggleLang()">
+            <span class="lang-de-inline">EN</span>
+            <span class="lang-en-inline">DE</span>
+        </button>
+    </div>
+
+    <main class="container">
+        <header>
+            <img src="GOHSGE_150.png" alt="GOH Savegame Editor Logo" class="logo">
+            <h1>GOH Savegame Editor</h1>
+            <p class="subtitle">
+                <span class="lang-de-inline">Inoffizieller Savegame Editor für Gates of Hell: Ostfront</span>
+                <span class="lang-en-inline">Unofficial Savegame Editor for Gates of Hell: Ostfront</span>
+            </p>
+            <div class="badges">
+                <span class="badge badge-blue">MIT License</span>
+                <span class="badge badge-green">Active</span>
+                <span class="badge badge-gray">Windows</span>
+            </div>
+        </header>
+
+        <div class="warning">
+            <span class="lang-de-inline"><strong>Hinweis:</strong> Dieses Tool befindet sich in aktiver Entwicklung. Fehler oder Inkompatibilitäten können auftreten. Die Nutzung geschieht auf eigene Verantwortung.</span>
+            <span class="lang-en-inline"><strong>Notice:</strong> This tool is in active development. Errors or incompatibilities may occur. Use at your own risk.</span>
+        </div>
+
+        <section class="download-section">
+            <div class="lang-de">
+                <h2>Download</h2>
+                <p>Lade die neueste Version herunter und starte direkt!</p>
+                <a href="https://github.com/badyast/GOHSaveEditor/releases/download/v0.13.0-beta/GOHSaveEditor.exe" class="cta-button">Download (.exe)</a>
+                <a href="https://github.com/badyast/GOHSaveEditor/releases" class="cta-button secondary">Alle Releases</a>
+                <a href="https://github.com/badyast/GOHSaveEditor" class="cta-button secondary">Quellcode</a>
+            </div>
+            <div class="lang-en">
+                <h2>Download</h2>
+                <p>Download the latest version and get started!</p>
+                <a href="https://github.com/badyast/GOHSaveEditor/releases/download/v0.13.0-beta/GOHSaveEditor.exe" class="cta-button">Download (.exe)</a>
+                <a href="https://github.com/badyast/GOHSaveEditor/releases" class="cta-button secondary">All Releases</a>
+                <a href="https://github.com/badyast/GOHSaveEditor" class="cta-button secondary">Source Code</a>
+            </div>
+        </section>
+
+        <section>
+            <div class="lang-de">
+                <h2>Features</h2>
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <h3>Squad-Management</h3>
+                        <ul>
+                            <li><strong>Einheiten verschieben</strong> zwischen Squads</li>
+                            <li><strong>Nur-Menschen-Filter</strong> beim Transfer</li>
+                            <li><strong>Unit-Swap</strong> mit einem Klick</li>
+                            <li><strong>Squad-Sortierung</strong> nach Namen, Gruppe oder Veteranenstufe</li>
+                            <li><strong>Squad-Vorlagen</strong>: einzelne Gruppen oder alle Gruppen auf einmal speichern und laden</li>
+                            <li><strong>Mod-Liste</strong> im Spielstand bearbeiten</li>
+                        </ul>
+                    </div>
+                    <div class="feature-card">
+                        <h3>Backup & Sicherheit</h3>
+                        <ul>
+                            <li><strong>Automatische Backups</strong> bei jedem Speichern</li>
+                            <li><strong>Konfigurierbar</strong>: Ordner und Anzahl wählbar</li>
+                            <li><strong>Schneller Zugriff</strong> auf Backup-Ordner</li>
+                        </ul>
+                    </div>
+                    <div class="feature-card">
+                        <h3>Export & Analyse</h3>
+                        <ul>
+                            <li><strong>CSV-Export</strong> aller Squads</li>
+                            <li><strong>Inventar-Ansicht</strong> aller Items</li>
+                            <li><strong>Unit-Informationen</strong>: Veteranenstufe, Kills, Ausrüstung</li>
+                        </ul>
+                    </div>
+                    <div class="feature-card">
+                        <h3>Benutzeroberfläche</h3>
+                        <ul>
+                            <li><strong>Mehrsprachig</strong>: Deutsch und Englisch</li>
+                            <li><strong>Dark/Light Mode</strong> mit System-Erkennung</li>
+                            <li><strong>Integrierte Hilfe</strong> mit GitHub-Links</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="lang-en">
+                <h2>Features</h2>
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <h3>Squad Management</h3>
+                        <ul>
+                            <li><strong>Move units</strong> between squads</li>
+                            <li><strong>Humans-only filter</strong> during transfer</li>
+                            <li><strong>Unit swap</strong> with one click</li>
+                            <li><strong>Squad sorting</strong> by name, group or veterancy</li>
+                            <li><strong>Squad presets</strong>: save and load single groups or all groups at once</li>
+                            <li><strong>Edit the mod list</strong> stored in the save</li>
+                        </ul>
+                    </div>
+                    <div class="feature-card">
+                        <h3>Backup & Safety</h3>
+                        <ul>
+                            <li><strong>Automatic backups</strong> on every save</li>
+                            <li><strong>Configurable</strong>: folder and count selectable</li>
+                            <li><strong>Quick access</strong> to backup folder</li>
+                        </ul>
+                    </div>
+                    <div class="feature-card">
+                        <h3>Export & Analysis</h3>
+                        <ul>
+                            <li><strong>CSV export</strong> of all squads</li>
+                            <li><strong>Inventory view</strong> of all items</li>
+                            <li><strong>Unit information</strong>: veterancy, kills, equipment</li>
+                        </ul>
+                    </div>
+                    <div class="feature-card">
+                        <h3>User Interface</h3>
+                        <ul>
+                            <li><strong>Multilingual</strong>: German and English</li>
+                            <li><strong>Dark/Light Mode</strong> with system detection</li>
+                            <li><strong>Integrated help</strong> with GitHub links</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <div class="lang-de">
+                <h2>Installation</h2>
+                <div class="steps">
+                    <div class="step">
+                        <span class="step-number">1</span>
+                        <span>Lade <a href="https://github.com/badyast/GOHSaveEditor/releases/download/v0.13.0-beta/GOHSaveEditor.exe">GOHSaveEditor.exe</a> herunter.</span>
+                    </div>
+                    <div class="step">
+                        <span class="step-number">2</span>
+                        <span>Starte die heruntergeladene <code>GOHSaveEditor.exe</code>.</span>
+                    </div>
+                </div>
+            </div>
+            <div class="lang-en">
+                <h2>Installation</h2>
+                <div class="steps">
+                    <div class="step">
+                        <span class="step-number">1</span>
+                        <span>Download <a href="https://github.com/badyast/GOHSaveEditor/releases/download/v0.13.0-beta/GOHSaveEditor.exe">GOHSaveEditor.exe</a>.</span>
+                    </div>
+                    <div class="step">
+                        <span class="step-number">2</span>
+                        <span>Run the downloaded <code>GOHSaveEditor.exe</code>.</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <div class="lang-de">
+                <h2>Verwendung</h2>
+                <div class="steps">
+                    <div class="step">
+                        <span class="step-number">1</span>
+                        <div><strong>Save laden:</strong> Klicke auf "Save laden..." und wähle dein Savegame aus</div>
+                    </div>
+                    <div class="step">
+                        <span class="step-number">2</span>
+                        <div><strong>Einheiten bearbeiten:</strong> Wähle eine Unit links, einen Ziel-Squad rechts, und klicke "Units tauschen"</div>
+                    </div>
+                    <div class="step">
+                        <span class="step-number">3</span>
+                        <div><strong>Speichern:</strong> Klicke "Speichern als..." um deine Änderungen zu sichern</div>
+                    </div>
+                    <div class="step">
+                        <span class="step-number">4</span>
+                        <div><strong>Im Spiel laden:</strong> Lade das bearbeitete Savegame in Gates of Hell</div>
+                    </div>
+                </div>
+                <h3>Tipps</h3>
+                <ul>
+                    <li>Nutze <strong>"Sortieren"</strong> im Menü, um deine Squads zu organisieren</li>
+                    <li>Aktiviere <strong>"Nur Menschen verschieben"</strong> um Hardware zu ignorieren</li>
+                    <li>Wechsle zu <strong>Dark Mode</strong> über Optionen &rarr; Design &rarr; Dunkel</li>
+                </ul>
+            </div>
+            <div class="lang-en">
+                <h2>Usage</h2>
+                <div class="steps">
+                    <div class="step">
+                        <span class="step-number">1</span>
+                        <div><strong>Load save:</strong> Click "Load save..." and select your savegame</div>
+                    </div>
+                    <div class="step">
+                        <span class="step-number">2</span>
+                        <div><strong>Edit units:</strong> Select a unit on the left, a target squad on the right, and click "Swap units"</div>
+                    </div>
+                    <div class="step">
+                        <span class="step-number">3</span>
+                        <div><strong>Save:</strong> Click "Save as..." to save your changes</div>
+                    </div>
+                    <div class="step">
+                        <span class="step-number">4</span>
+                        <div><strong>Load in game:</strong> Load the edited savegame in Gates of Hell</div>
+                    </div>
+                </div>
+                <h3>Tips</h3>
+                <ul>
+                    <li>Use <strong>"Sort"</strong> in the menu to organize your squads</li>
+                    <li>Enable <strong>"Move humans only"</strong> to ignore hardware</li>
+                    <li>Switch to <strong>Dark Mode</strong> via Options &rarr; Theme &rarr; Dark</li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="support-section">
+            <div class="lang-de">
+                <h2>Unterstützung</h2>
+                <p>Dieses Projekt ist ein reines <strong>Hobby-Projekt</strong> und wird kostenlos zur Verfügung gestellt.<br>
+                Wenn dir der Editor gefällt, kannst du mir freiwillig einen Kaffee spendieren:</p>
+                <br>
+                <a href="https://www.buymeacoffee.com/badyast" class="coffee-btn">Buy Me a Coffee</a>
+            </div>
+            <div class="lang-en">
+                <h2>Support</h2>
+                <p>This project is a pure <strong>hobby project</strong> and is provided free of charge.<br>
+                If you like the editor, you can buy me a coffee:</p>
+                <br>
+                <a href="https://www.buymeacoffee.com/badyast" class="coffee-btn">Buy Me a Coffee</a>
+            </div>
+        </section>
+
+        <section>
+            <div class="lang-de">
+                <h2>Haftungsausschluss</h2>
+                <p><strong>GOH Savegame Editor</strong> ist ein inoffizielles Fan-Projekt. Es wurde unabhängig entwickelt und steht in keiner Verbindung zu Digitalmindsoft / Barbedwire Studios oder dem Publisher von Gates of Hell: Ostfront.</p>
+                <ul>
+                    <li>Dieses Tool dient ausschließlich der Bearbeitung eigener Spielstände</li>
+                    <li>Es enthält keine Originaldaten, Assets oder Code aus dem Spiel</li>
+                    <li>Der Einsatz geschieht auf eigene Verantwortung</li>
+                    <li>Dieses Projekt verfolgt keine kommerziellen Zwecke</li>
+                </ul>
+            </div>
+            <div class="lang-en">
+                <h2>Disclaimer</h2>
+                <p><strong>GOH Savegame Editor</strong> is an unofficial fan project. It was developed independently and has no connection to Digitalmindsoft / Barbedwire Studios or the publisher of Gates of Hell: Ostfront.</p>
+                <ul>
+                    <li>This tool is exclusively for editing your own save games</li>
+                    <li>It contains no original data, assets or code from the game</li>
+                    <li>Use at your own risk</li>
+                    <li>This project has no commercial purposes</li>
+                </ul>
+            </div>
+        </section>
+
+        <footer>
+            <p>
+                <span class="lang-de-inline">Lizenziert unter der <a href="https://github.com/badyast/GOHSaveEditor/blob/main/LICENSE">MIT-Lizenz</a></span>
+                <span class="lang-en-inline">Licensed under the <a href="https://github.com/badyast/GOHSaveEditor/blob/main/LICENSE">MIT License</a></span>
+            </p>
+            <p style="margin-top: 10px;">
+                <span class="lang-de-inline">Aktuelle Version: 0.13.0 Beta</span>
+                <span class="lang-en-inline">Current Version: 0.13.0 Beta</span>
+            </p>
+        </footer>
+    </main>
+
+    <script>
+        function toggleTheme() {
+            const body = document.body;
+            body.dataset.theme = body.dataset.theme === 'dark' ? 'light' : 'dark';
+            localStorage.setItem('theme', body.dataset.theme);
+        }
+
+        function toggleLang() {
+            const body = document.body;
+            body.dataset.lang = body.dataset.lang === 'de' ? 'en' : 'de';
+            localStorage.setItem('lang', body.dataset.lang);
+        }
+
+        // Load saved preferences
+        const savedTheme = localStorage.getItem('theme');
+        const savedLang = localStorage.getItem('lang');
+        if (savedTheme) document.body.dataset.theme = savedTheme;
+        if (savedLang) document.body.dataset.lang = savedLang;
+    </script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+# robots.txt for GOH Savegame Editor
+User-agent: *
+Allow: /
+
+# Sitemap
+Sitemap: https://www.danbatec.de/goh/sitemap.xml
